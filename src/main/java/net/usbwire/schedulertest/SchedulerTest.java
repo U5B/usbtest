@@ -135,6 +135,10 @@ public final class SchedulerTest extends JavaPlugin implements Listener {
 		this.mLogger.info("entity remove event");
 	}
 
+	public void removeEntity3(EntityRemoveFromWorldEvent event) {
+		this.mLogger.info("entity remove from world event");
+	}
+
 	@EventHandler
 	public void saveWorld(WorldSaveEvent event) {
 		this.mLogger.info("world save event");
