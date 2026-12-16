@@ -14,6 +14,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.WorldType;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Chicken;
 import org.bukkit.event.EventHandler;
@@ -50,7 +51,10 @@ public final class SchedulerTest extends JavaPlugin implements Listener {
 		Bukkit.getPluginManager().registerEvents(this, this);
 		Bukkit.getScheduler().runTask(this, (task) -> {
 			final var wc = WorldCreator.ofKey(test1);
-			wc.copy(Bukkit.getWorld(NamespacedKey.minecraft("overworld")));
+			wc.type(WorldType.FLAT);
+			wc.generatorSettings("""
+				{"biome":"minecraft:plains","layers":[{"block":"minecraft:air","height":1}]}
+			""");
 			final var world = wc.createWorld();
 			spawnTestDummy(world);
 		});
@@ -75,12 +79,13 @@ public final class SchedulerTest extends JavaPlugin implements Listener {
 		final var world = event.getWorld();
 		if (world.getKey().equals(test1)) {
 			Bukkit.getScheduler().runTaskLater(this, task -> {
+				mLogger.info("unloading test1 world");
 				final var test1World = Bukkit.getWorld(test1);
 				test1World.removePluginChunkTickets(this);
 				if (test1World != null) {
 					Bukkit.unloadWorld(test1World, true);
 				}
-			}, 300L);
+			}, 600L);
 		}
 	}
 
@@ -122,31 +127,31 @@ public final class SchedulerTest extends JavaPlugin implements Listener {
 
 	@EventHandler
 	public void unloadWorld(WorldUnloadEvent event) {
-		this.mLogger.info("world unload event");
+		this.mLogger.info("WorldUnloadEvent");
 	}
 
 	@EventHandler
 	public void unloadChunk(ChunkUnloadEvent event) {
-		this.mLogger.info("chunk unload event");
+		this.mLogger.info("ChunkUnloadEvent");
 	}
 
 	@EventHandler
 	public void removeEntity2(EntityRemoveEvent event) {
-		this.mLogger.info("entity remove event");
+		this.mLogger.info("EntityRemoveEvent");
 	}
 
 	public void removeEntity3(EntityRemoveFromWorldEvent event) {
-		this.mLogger.info("entity remove from world event");
+		this.mLogger.info("EntityRemoveFromWorldEvent");
 	}
 
 	@EventHandler
 	public void saveWorld(WorldSaveEvent event) {
-		this.mLogger.info("world save event");
+		this.mLogger.info("WorldSaveEvent");
 	}
 
 	@EventHandler
 	public void removeEntity(EntitiesUnloadEvent event) {
-		this.mLogger.info("entities remove event");
+		this.mLogger.info("EntitiesUnloadEvent");
 		final var entities = event.getEntities();
 		for (var entity : entities) {
 			if (entity.customName() == null) {
